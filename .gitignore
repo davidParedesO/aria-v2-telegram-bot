@@ -1,0 +1,17 @@
+# Secrets — NUNCA subir a GitHub
+.env
+*.env
+!.env.example
+
+# n8n data local
+n8n_data/
+postgres_data/
+qdrant_data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

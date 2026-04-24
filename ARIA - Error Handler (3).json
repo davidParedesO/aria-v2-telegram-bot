@@ -1,0 +1,1234 @@
+{
+  "name": "ARIA - Error Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🌅 Briefing Matutino\nSchedule automático cada día a las **8:00 AM**.\nBusca noticias tech con SerpAPI y las envía por Telegram sin que se lo pidas.\n\nPersonaliza el tema de búsqueda en `HTTP - SerpAPI Noticias`.",
+        "height": 424,
+        "width": 1620,
+        "color": 5
+      },
+      "id": "2b55b5d1-7f97-4fad-bb1b-7fa0f858ab1f",
+      "name": "🌅 Flujo Proactivo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        -4512
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🔴 Gestión de Errores\nActiva el `Error Trigger` para recibir alertas\nautomáticas en Telegram cuando falle cualquier nodo.",
+        "height": 324,
+        "width": 964
+      },
+      "id": "48996a45-2ac3-438a-a09e-b0931a1894e6",
+      "name": "🔴 Gestión de Errores",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2032,
+        -4176
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🤖 ARIA v2 — Mejoras incluidas\n\n🔒 **Guard de usuarios** — Lista blanca de chat IDs\n⌨️ **Typing indicator** — Tres puntos mientras procesa\n🔀 **Router de mensajes** — voz / foto / comando / texto\n🎙️ **Audios** — Transcripción Whisper → responde al audio\n🖼️ **Imágenes** — Análisis Vision AI (OpenAI o LM Studio)\n🧭 **Comandos** — /reset /resumen /ayuda /start\n👤 **Perfil de usuario** — Recuerda tu nombre y preferencias\n📊 **Estadísticas** — Guarda uso en Postgres",
+        "height": 2040,
+        "width": 4086,
+        "color": 6
+      },
+      "id": "02631328-827a-497f-8c80-77ae08993fa9",
+      "name": "🤖 Flujo Principal ARIA v2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        -3760
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "TU_CHAT_ID",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "13922bea-cdbf-46df-95bb-f56090e810f9",
+      "name": "Telegram - Alerta Error",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1376,
+        -4048
+      ],
+      "webhookId": "5566e2cb-921a-4ba5-a098-6b707f277e3c",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "bde9f90a-1a8d-4763-806a-c4a2043a9523",
+      "name": "Schedule - Briefing 8AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -208,
+        -4336
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "tecnología España"
+            },
+            {
+              "name": "hl",
+              "value": "es"
+            },
+            {
+              "name": "gl",
+              "value": "es"
+            },
+            {
+              "name": "num",
+              "value": "5"
+            },
+            {
+              "name": "tbm",
+              "value": "nws"
+            },
+            {
+              "name": "api_key",
+              "value": "YOUR_API_KEY_HERE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a658d607-b587-45d5-a89d-ada7b620a365",
+      "name": "HTTP - SerpAPI Noticias",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        64,
+        -4336
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $json.news_results || $json.organic_results || [];\nconst hoy = new Date().toLocaleDateString('es-ES', {\n  weekday:'long', year:'numeric', month:'long', day:'numeric',\n  timeZone:'Europe/Madrid'\n});\nlet briefing = `🌅 <b>Buenos días</b>\\n📅 ${hoy}\\n\\n<b>📰 Noticias tech del día:</b>\\n`;\nresults.slice(0,5).forEach((r,i) => {\n  const t = (r.title||'Sin título').substring(0,80);\n  const s = (r.snippet||'').substring(0,100);\n  briefing += `\\n${i+1}. <b>${t}</b>`;\n  if(s) briefing += `\\n   ${s}...`;\n  if(r.link) briefing += `\\n   <a href='${r.link}'>Leer más</a>`;\n  briefing += '\\n';\n});\nif(!results.length) briefing += '\\nSin noticias hoy.';\nbriefing += '\\n<i>— ARIA 🤖</i>';\nreturn { briefing };"
+      },
+      "id": "0c797236-7700-4baa-9f3e-8257b458b59c",
+      "name": "Code - Formatear Briefing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -4336
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "TU_CHAT_ID",
+        "text": "={{ $json.briefing }}",
+        "additionalFields": {
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "86c5827a-b0e6-4d5b-96bc-c6479f213cde",
+      "name": "Telegram - Enviar Briefing",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        -4336
+      ],
+      "webhookId": "1a373ba6-0521-4b8b-9f2a-c832cf75a889",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ ['ID_ADMIN_1', 'ID_ADMIN_2'].includes(String($json.message?.chat?.id || '')) }}",         
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "e6796fe5-1714-4a45-962c-b1f79f1ddde1",
+      "name": "IF - Usuario Autorizado",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -3280
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "🚫 No tienes acceso a ARIA.\nContacta con el administrador.",
+        "additionalFields": {}
+      },
+      "id": "6108b1e6-cd1b-46f9-b406-8b781a4b357d",
+      "name": "Telegram - Acceso Denegado",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        -3072
+      ],
+      "webhookId": "1cf01e3f-2264-4597-ae0c-fcfdd48dda77",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}"
+      },
+      "id": "4adcaaea-3c86-4299-852e-69c953899ecf",
+      "name": "Telegram - Typing Action",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        -3280
+      ],
+      "webhookId": "5b91495b-1645-4a7d-b6b6-30e4aea1f366",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "=={{ \n  $node[\"IF - Usuario Autorizado\"].json.message?.voice ? 'voice' : \n  $node[\"IF - Usuario Autorizado\"].json.message?.photo ? 'photo' : \n  ($node[\"IF - Usuario Autorizado\"].json.message?.text && $node[\"IF - Usuario Autorizado\"].json.message.text.startsWith('/')) ? 'command' : \n  'text' \n}}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "contains",
+              "value2": "voice"
+            },
+            {
+              "operation": "contains",
+              "value2": "photo",
+              "output": 1
+            },
+            {
+              "operation": "contains",
+              "value2": "command",
+              "output": 2
+            },
+            {
+              "operation": "contains",
+              "value2": "text",
+              "output": 3
+            },
+            {
+              "value2": "document",
+              "output": 3
+            }
+          ]
+        },
+        "fallbackOutput": 3
+      },
+      "id": "d30fb77d-01c8-4b29-9463-ab403f80251a",
+      "name": "Switch - Tipo Mensaje",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        416,
+        -3264
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger1').first().json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "id": "b3543aab-919c-410c-8f0c-5bee39c09499",
+      "name": "Telegram - Get File Voz",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        -3648
+      ],
+      "webhookId": "ddec7251-a991-425e-8400-0c49d3e4a7d6",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 1. Obtenemos la respuesta que viene como un texto plano en 'data'\nconst rawData = $json.data;\n\ntry {\n  // 2. Convertimos ese texto en un objeto JSON real\n  const parsedData = JSON.parse(rawData);\n  \n  // 3. Extraemos el texto de la transcripción\n  const textoFinal = parsedData.text;\n\n  return {\n    message: {\n      text: textoFinal || \"Audio vacío o no reconocido.\",\n      chat: $('Telegram Trigger1').first().json.message.chat,\n      from: $('Telegram Trigger1').first().json.message.from\n    },\n    systemMessage: null,\n    inputType: 'voice'\n  };\n} catch (e) {\n  // Si algo falla al convertir el texto, enviamos un error controlado\n  return {\n    message: {\n      text: \"Error al procesar la respuesta del servidor de voz.\",\n      chat: $('Telegram Trigger1').first().json.message.chat,\n      from: $('Telegram Trigger1').first().json.message.from\n    }\n  };\n}"
+      },
+      "id": "c2d9ff5c-f830-488d-a78e-3796037f4e01",
+      "name": "Code - Preparar Texto Voz",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        -3648
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger1').first().json.message.photo.slice(-1)[0].file_id }}",
+        "additionalFields": {}
+      },
+      "id": "63159857-d847-4075-9fe6-e4483ee90ad5",
+      "name": "Telegram - Get File Foto",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -2848
+      ],
+      "webhookId": "6f29bd23-c8da-43aa-9199-80c969212ee8",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:1234/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"moondream-2b-2025-04-14\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"{{ $json.caption }}\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": \"data:{{ $json.mimeType }};base64,{{ $json.base64Image }}\"\n          }\n        }\n      ]\n    }\n  ],\n  \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "id": "e2a56b1e-23d8-4c2d-b23c-aa6efec50d30",
+      "name": "HTTP - Vision API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1424,
+        -2848
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "let text = $json.choices?.[0]?.message?.content || 'No pude analizar la imagen.';\nlet html = '🖼️ ' + text\n  .replace(/\\*\\*(.*?)\\*\\*/g,'<b>$1</b>')\n  .replace(/\\*(.*?)\\*/g,'<i>$1</i>')\n  .replace(/`(.*?)`/g,'<code>$1</code>');\nif(html.length > 4000) html = html.substring(0,3950) + '\\n<i>(Truncado)</i>';\nreturn { formatted_response: html };"
+      },
+      "id": "2f8c9269-15d8-4a19-9ec0-5dc8267e6b27",
+      "name": "Code - Formatear Vision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        -2848
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "=={{ ($('Telegram Trigger1').first().json.message.text || '').split(' ')[0].toLowerCase() }}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "contains",
+              "value2": "/reset"
+            },
+            {
+              "operation": "contains",
+              "value2": "/resumen",
+              "output": 1
+            },
+            {
+              "operation": "contains",
+              "value2": "/ayuda",
+              "output": 2
+            },
+            {
+              "operation": "contains",
+              "value2": "/start",
+              "output": 2
+            }
+          ]
+        },
+        "fallbackOutput": 3
+      },
+      "id": "98e14478-1e2d-431d-bf70-58df8b8398d6",
+      "name": "Switch - Comandos",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -2320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM n8n_chat_histories \nWHERE session_id LIKE '%{{ $('Telegram Trigger1').first().json.message.chat.id }}%';",
+        "options": {}
+      },
+      "id": "018ff628-3aec-4972-a70a-a9719919e347",
+      "name": "Postgres - Borrar Memoria",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        896,
+        -2480
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "🗑️ <b>Memoria borrada</b>\n\nHe olvidado toda nuestra conversación. ¡Empezamos desde cero! 🧠✨",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "40cc9af7-f360-4c94-b467-d143457e97cc",
+      "name": "Telegram - Memoria Borrada",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1152,
+        -2480
+      ],
+      "webhookId": "b04aa10f-fa7c-41ac-b9ab-d1902abd2116",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  message: {\n    text: 'Dame un resumen estructurado de nuestra conversación: temas tratados, preguntas hechas y conclusiones clave.',\n    chat: $('Telegram Trigger1').item.json.message.chat,\n    from: $('Telegram Trigger1').item.json.message.from\n  },\n  systemMessage: null,\n  inputType: 'command_resumen'\n};"
+      },
+      "id": "8d9124b6-bbee-47e1-b16f-466037e798d1",
+      "name": "Code - Set Prompt Resumen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -2320
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "🤖 <b>ARIA v2 — Asistente de Investigación Inteligente</b>\n\n<b>Capacidades:</b>\n🔍 Búsqueda web en tiempo real (SerpAPI)\n📖 Consultas a Wikipedia\n🧮 Cálculos matemáticos\n🎙️ Transcripción y respuesta a audios de voz\n🖼️ Análisis de imágenes con Vision AI\n🧠 Memoria persistente de conversación\n👤 Recuerda tu nombre y preferencias\n\n<b>Comandos:</b>\n/ayuda — este menú\n/resumen — resumen de la conversación actual\n/reset — borrar memoria y empezar de cero\n/start — bienvenida\n\n<i>Escríbeme, mándame un audio o una foto.</i>",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "9e103d46-c32d-4b51-8e62-5964c0207146",
+      "name": "Telegram - Ayuda",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        -2176
+      ],
+      "webhookId": "229012fe-2cfc-469b-80ba-16be648af91c",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "❓ Comando no reconocido. Escribe /ayuda para ver los comandos disponibles.",
+        "additionalFields": {}
+      },
+      "id": "83df189e-71cc-40a8-80bc-9b09163e390a",
+      "name": "Telegram - Comando Desconocido",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        -2032
+      ],
+      "webhookId": "71b4129c-1bbb-49e8-8783-978d2a5f2488",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO aria_user_profiles (chat_id, nombre, notas, primera_visita, ultima_visita)\nVALUES (\n  '{{ $(\"Telegram Trigger1\").item.json.message.chat.id }}',\n  '{{ ($(\"Telegram Trigger1\").item.json.message.from.first_name || \"Usuario\") }}',\n  '', NOW(), NOW()\n) ON CONFLICT (chat_id) DO UPDATE SET ultima_visita = NOW();\nSELECT chat_id, nombre, notas FROM aria_user_profiles\nWHERE chat_id = '{{ $(\"Telegram Trigger1\").item.json.message.chat.id }}';",
+        "options": {}
+      },
+      "id": "9a38903c-9762-4d47-9694-e0ef735456e3",
+      "name": "Postgres - Get Perfil",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1056,
+        -3312
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const perfil  = $json;\nconst trigger = $('Telegram Trigger1').first().json;\nconst nombre  = perfil.nombre || trigger.message.from?.first_name || 'Usuario';\nconst notas   = perfil.notas || '';\n\n// --- CONFIGURACIÓN DEL CEREBRO DE ARIA ---\nconst systemMessage = '¡IMPORTANTE! TU ÚNICO IDIOMA ES EL ESPAÑOL.\\n\\n'\n  + 'Eres ARIA, una asistente de investigación inteligente, directa y eficiente.\\n\\n'\n  + 'CONTEXTO DEL USUARIO:\\n'\n  + '- Nombre: ' + nombre + '\\n'\n  + (notas ? '- Preferencias: ' + notas + '\\n' : '')\n  + '\\nREGLAS DE ORO:\\n'\n  + '1. ESTÁ TOTALMENTE PROHIBIDO hablar en inglés.\\n'\n  + '2. NO narres tus pasos (ej: \"voy a buscar...\"). Da la respuesta final.\\n'\n  + '3. ¡OBLIGATORIO! USA TUS HERRAMIENTAS (SerpAPI, Wikipedia, Calculator) de inmediato. Si la pregunta contiene datos fácticos, fechas, nombres propios o cálculos, NO respondas de memoria. Es MANDATORIO ejecutar la herramienta correspondiente para verificar la información antes de contestar.\\n'\n  + '4. Llama al usuario por su nombre cuando sea natural.\\n'\n  + '5. Si el usuario te pide que cambies tu personalidad, hazlo y el nodo de memoria lo guardará.\\n\\n'\n  + 'INSTRUCCIÓN FINAL: No digas \"según mis datos\" ni \"buscando en...\". Simplemente usa la herramienta en segundo plano y entrega el resultado final procesado en español usando Markdown.';\n\nreturn {\n  message: {\n    text: trigger.message.text,\n    chat: trigger.message.chat,\n    from: trigger.message.from\n  },\n  systemMessage,\n  inputType: 'text'\n};"
+      },
+      "id": "e2934db0-9fea-4c5a-bc7f-e36aabccdc62",
+      "name": "Code - Inyectar Perfil",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        -3312
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const trigger = $('Telegram Trigger1').first().json;\nreturn {\n  formatted_response: $json.formatted_response,\n  chatId:   String(trigger.message?.chat?.id || ''),\n  userId:   String(trigger.message?.from?.id  || ''),\n  msgType:  trigger.message?.voice ? 'voice' : trigger.message?.photo ? 'photo' : 'text',\n  inputLen: (trigger.message?.text || '').length,\n  outputLen: $json.response_length || 0,\n  ts: new Date().toISOString()\n};"
+      },
+      "id": "0cb4d637-e63e-4ab8-bc06-b0839046ed03",
+      "name": "Code - Preparar Stats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        -3312
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO aria_stats (chat_id, user_id, msg_type, input_length, output_length, created_at)\nVALUES ('{{ $json.chatId }}','{{ $json.userId }}','{{ $json.msgType }}',\n        {{ $json.inputLen }}, {{ $json.outputLen }}, '{{ $json.ts }}');",
+        "options": {}
+      },
+      "id": "6384cd45-5e99-45e7-a0de-1c5bf55a978d",
+      "name": "Postgres - Guardar Stats",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2320,
+        -3312
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const e = $json;\nconst msg = `⚠️ <b>Error en ARIA</b>\\n\\n<b>Workflow:</b> ${e.workflow?.name || 'Desconocido'}\\n<b>Nodo:</b> ${e.node?.name || 'Desconocido'}\\n<b>Error:</b> ${e.error?.message || 'Sin mensaje'}\\n<b>Hora:</b> ${new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}`;\nreturn { mensaje: msg };"
+      },
+      "id": "c0c936e8-4ecc-4339-9c24-5808241d44fd",
+      "name": "Code - Formatear Error1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1616,
+        -4048
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "6f222178-a6b4-4e84-87f4-524e1ed57afd",
+      "name": "Telegram Trigger1",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -352,
+        -3280
+      ],
+      "webhookId": "b646cf68-85c5-4453-8192-972dd9ca47ec",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message?.text || $json.text || '' }}",
+        "options": {
+          "systemMessage": "={{ $json.systemMessage }}"
+        }
+      },
+      "id": "f0f7dd98-a2ae-4aec-9111-3808188a883a",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1568,
+        -3312
+      ]
+    },
+    {
+      "parameters": {
+        "model": "meta-llama-3-8b-instruct",
+        "options": {
+          "maxTokens": 4096,
+          "temperature": 0.3
+        }
+      },
+      "id": "db9d630b-f1c2-42a0-97c2-fc9eb269ac8b",
+      "name": "LLM LM Studio1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.1,
+      "position": [
+        1408,
+        -3088
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=={{ $('Telegram Trigger1').first().json.message.chat.id }}"
+      },
+      "id": "3f0a248e-308d-43d0-9ed1-4097cfe55f3c",
+      "name": "Postgres Chat Memory1",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1584,
+        -3088
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a05dbf98-688a-4b2f-8928-5c590832d1ae",
+      "name": "SerpAPI1",
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        -3088
+      ],
+      "credentials": {
+        "serpApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "6f303a5f-1472-40f6-a629-b59a8734eb8b",
+      "name": "Calculator1",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1968,
+        -3104
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a2cfe8c7-696e-4a53-93e7-206643e1dd7a",
+      "name": "Wikipedia1",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        -3088
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "let response = $json.output || $json.text || '';\n\n// Limpieza total\nresponse = response.replace(/This message was sent automatically with n8n/gi, '');\nresponse = response.replace(/<think>[\\s\\S]*?(<\\/think>|$)/gi, '');\nresponse = response.trim();\n\n// Escapar para Telegram\nlet cleanText = response.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\n// Formatear negritas\nlet html = cleanText.replace(/\\*\\*(.*?)\\*\\*/g, '<b>$1</b>').replace(/\\*(.*?)\\*/g, '<i>$1</i>');\n\nreturn { formatted_response: html };"
+      },
+      "id": "e691c374-04d7-49db-82b7-4cfc1649be09",
+      "name": "Code - Formatear1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        -3312
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').first().json.message.chat.id.toString() }}",
+        "text": "={{ $('Code - Formatear1').first().json.formatted_response }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "46d2418a-6b5a-4583-af07-adb7bb45bdba",
+      "name": "Telegram - Responder1",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2560,
+        -3312
+      ],
+      "webhookId": "61b4337c-ecb2-4986-b3b8-f4f079c571eb",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:9000/asr?task=transcribe&language=es&output=json",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "audio_file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1008,
+        -3648
+      ],
+      "id": "9a48239e-ce13-4a29-a7cd-9afe0544a243",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Buscamos el nodo que tiene la foto descargada\nconst telegramNode = $('Telegram - Get File Foto');\n\n// 2. Extraemos el archivo binario\nconst binaryData = telegramNode.item.binary.data;\n\nif (!binaryData) {\n  throw new Error('No se ha encontrado el archivo. Asegúrate de ejecutar el nodo de Telegram antes.');\n}\n\n// 3. ¡ESTA ES LA MAGIA! Convertimos el binario a Base64 real\nconst base64Buffer = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst base64String = base64Buffer.toString('base64');\n\n// 4. Obtenemos el comentario de la foto\n// Cambia la línea del caption por esta:\nconst caption = \"Responde estrictamente en ESPAÑOL: \" + ($('Telegram Trigger1').first().json.message.caption || 'Describe esta imagen detalladamente.');\n\nreturn {\n  base64Image: base64String,\n  mimeType: binaryData.mimeType || 'image/jpeg',\n  caption: caption\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        -2848
+      ],
+      "id": "b8040cca-a571-44a7-91b8-542de6bf6ab2",
+      "name": "Code - Preparar Foto Base64"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Cogemos la descripción del nodo anterior\nconst descripcionIngles = $json.formatted_response;\n\n// 2. Intentamos coger el perfil, si falla usamos uno básico\nlet perfil = \"Eres ARIA, una asistente inteligente.\";\ntry {\n  perfil = $('Code - Inyectar Perfil').first().json.systemMessage;\n} catch (e) {\n  // Si el nodo no se ha ejecutado, no pasa nada\n}\n\nreturn {\n  message: {\n    text: `NUEVA IMAGEN RECIBIDA. Olvida las imágenes anteriores. La descripción REAL de esta nueva imagen es: \"${descripcionIngles}\". Resúmela en español sin inventar objetos que no estén en esta descripción.`,\n    chat: $('Telegram Trigger1').first().json.message.chat,\n    from: $('Telegram Trigger1').first().json.message.from\n  },\n  systemMessage: perfil\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        -2848
+      ],
+      "id": "47c8021c-031a-44d0-930a-1f78be7c444d",
+      "name": "Preparar Respuesta Visión"
+    },
+    {
+      "parameters": {
+        "sendTo": "tu_correo@ejemplo.com",
+        "subject": "Informe de errores",
+        "message": "={{ $json.mensaje }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1376,
+        -4160
+      ],
+      "id": "7a8ae997-73a4-46b5-8a5d-8a32e86fa411",
+      "name": "Send a message",
+      "webhookId": "7c3bdff9-7e05-4c36-a6ac-26fea7e25c08",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_API_KEY_HERE",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule - Briefing 8AM": {
+      "main": [
+        [
+          {
+            "node": "HTTP - SerpAPI Noticias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - SerpAPI Noticias": {
+      "main": [
+        [
+          {
+            "node": "Code - Formatear Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Formatear Briefing": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Enviar Briefing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Usuario Autorizado": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Typing Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Acceso Denegado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram - Typing Action": {
+      "main": [
+        [
+          {
+            "node": "Switch - Tipo Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch - Tipo Mensaje": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Get File Voz",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Get File Foto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch - Comandos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Postgres - Get Perfil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram - Get File Voz": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Preparar Texto Voz": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram - Get File Foto": {
+      "main": [
+        [
+          {
+            "node": "Code - Preparar Foto Base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Vision API": {
+      "main": [
+        [
+          {
+            "node": "Code - Formatear Vision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Formatear Vision": {
+      "main": [
+        [
+          {
+            "node": "Preparar Respuesta Visión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch - Comandos": {
+      "main": [
+        [
+          {
+            "node": "Postgres - Borrar Memoria",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Set Prompt Resumen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Ayuda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Comando Desconocido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres - Borrar Memoria": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Memoria Borrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Set Prompt Resumen": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres - Get Perfil": {
+      "main": [
+        [
+          {
+            "node": "Code - Inyectar Perfil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Inyectar Perfil": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Preparar Stats": {
+      "main": [
+        [
+          {
+            "node": "Postgres - Guardar Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres - Guardar Stats": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Responder1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Formatear Error1": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Alerta Error",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger1": {
+      "main": [
+        [
+          {
+            "node": "IF - Usuario Autorizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code - Formatear1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM LM Studio1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Formatear1": {
+      "main": [
+        [
+          {
+            "node": "Code - Preparar Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code - Preparar Texto Voz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Preparar Foto Base64": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Vision API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Respuesta Visión": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fe3e597c-454c-4ec8-9e2b-bbe41653ddfb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2672e9847cb82631fe6fb448563f26878c0b144a88128e5d96bb3ad24fdaa0dc"
+  },
+  "id": "LS43Fp4lEO15jlCx",
+  "tags": []
+}
